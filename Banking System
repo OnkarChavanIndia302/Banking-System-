@@ -1,0 +1,120 @@
+class Account:
+    def __init__(self, account_num, password, balance):
+        self.account_num = account_num
+        self.password = password
+        self.balance = balance
+        self.history = []
+
+    def debit(self, debit_amount):
+        attempts = 0
+        while attempts < 3:
+            Entered_password = int(input("Enter your password: "))
+            if Entered_password == self.password:
+                if debit_amount > self.balance:
+                    print("❌ INSUFFICIENT balance!")
+                else:
+                    self.balance -= debit_amount
+                    print(f"✅ {debit_amount} was debited")
+                    print("The net balance is", self.balance)
+                    self.history.append(f"Debited {debit_amount}, Balance {self.balance}")
+                return
+            else:
+                attempts += 1
+                print("WRONG password, Remaining attempts:", 3 - attempts)
+        print("❌ Your account is locked...")
+
+    def credit(self, credit_amount):
+        attempts = 0
+        while attempts < 3:
+            Entered_password = int(input("Enter your password: "))
+            if Entered_password == self.password:
+                self.balance += credit_amount
+                print(f"✅ {credit_amount} was credited")
+                print("The net balance is", self.balance)
+                self.history.append(f"Credited {credit_amount}, Balance {self.balance}")
+                return
+            else:
+                attempts += 1
+                print("WRONG password, Remaining attempts:", 3 - attempts)
+        print("❌ Your account is locked...")
+
+    def get_bal(self):
+        return self.balance
+
+    def show_history(self):
+        if not self.history:
+            print("No Transaction history")
+        else:
+            print("___Transaction History___")
+            for i, transaction in enumerate(self.history, start=1):
+                print(i, ")", transaction)
+
+
+accounts = {}
+print("___ Welcome to Banking System ___")
+
+while True:  
+    print("\nWhat would you like to do?")
+    print("1. Create a new account")        
+    print("2. Exit")
+
+    try:
+        main_choice = int(input("Enter your choice (1-2): "))
+    except ValueError:
+        print("Enter a valid choice (1-2).")
+        continue
+
+    if main_choice == 1:  
+        n = int(input("Enter number of accounts : "))
+        for i in range(n):
+            account_num = int(input(f"Enter new account number {i+1}: "))
+            if account_num in accounts:
+                print("❌ Account number already exists!")
+                continue
+            password = int(input("Enter your password: "))
+            balance = float(input("Enter your starting balance: "))
+            accounts[account_num] = Account(account_num, password, balance)
+            print(f"✅ Account {account_num} created successfully!")
+
+       
+        acc = accounts[account_num]
+        while True:
+            print("\n   *** M E N U ***   ")
+            print("1. Debit")
+            print("2. Credit")
+            print("3. Check balance")
+            print("4. Transaction History")
+            print("5. Logout")
+            print("6. Exit")
+
+            try:
+                choice = int(input("Enter your choice: "))
+            except ValueError:
+                print("Enter a valid choice (1-6).")
+                continue
+
+            if choice == 1:
+                debit_amount = float(input("Enter amount to debit: "))
+                acc.debit(debit_amount)
+            elif choice == 2:
+                credit_amount = float(input("Enter amount to credit: "))
+                acc.credit(credit_amount)
+            elif choice == 3:
+                print("Your net balance is Rs", acc.get_bal())
+            elif choice == 4:
+                acc.show_history()
+            elif choice == 5:
+                print("🔄 Logged out !...")
+                break
+            elif choice == 6:
+                print("✅ Thank you for using our service!")
+                exit()
+            else:
+                print("INVALID! Enter choice between 1-6.")
+
+    elif main_choice == 2:
+        print("✅ Thank you for using our service!")
+        break
+    else:
+        print("INVALID choice! Enter 1-2 only.")
+
